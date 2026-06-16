@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}智慧匹配推薦 - 逢甲大學生搭車共乘平台{% endblock %}
+
+{% block content %}
+<div class="mb-20" style="display:flex; align-items:center; gap:12px;">
+    <a href="{{ url_for('rides.index') }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+        <i data-lucide="arrow-left" style="width:14px; height:14px;"></i>返回大廳
+    </a>
+    <h2 style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 700;">智慧推薦匹配</h2>
+</div>
+
+<!-- My Selected Ride Card -->
+<div class="glass-card mb-20" style="background: rgba(99, 102, 241, 0.05); border-color: rgba(99, 102, 241, 0.25);">
+    <h4 style="font-size:0.85rem; color:var(--primary); text-transform:uppercase; margin-bottom:8px; font-weight:700;">您的原行程資訊</h4>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:15px; align-items:center;">
+        <div>
+            <span class="text-muted" style="font-size:0.75rem; display:block;">類型</span>
+            <span class="badge {% if ride.type == 'offer' %}badge-offer{% else %}badge-request{% endif %}">
+                {% if ride.type == 'offer' %}司機提供{% else %}乘客尋找{% endif %}
+            </span>
+        </div>
+        <div>
+            <span class="text-muted" style="font-size:0.75rem; display:block;">路線</span>
+            <strong style="font-size:0.95rem;">{{ ride.start_point }} ➔ {{ ride.destination }}</strong>
+        </div>
+        <div>
+            <span class="text-muted" style="font-size:0.75rem; display:block;">出發時間</span>
+            <span>{{ ride.departure_time }}</span>
+        </div>
+        <div>
+            <span class="text-muted" style="font-size:0.75rem; display:block;">人數/空位</span>
+            <strong>{{ ride.seats }} 人</strong>
+        </div>
+    </div>
+</div>
+
+<h3 style="font-family:var(--font-headline); font-size:1.1rem; margin-bottom:15px; color:var(--text-muted);">
+    符合起訖點且出發時間相差 2 小時內的推薦車友：
+</h3>
+
+<div style="display:flex; flex-direction:column; gap:15px;">
+    {% if matches %}
+        {% for match in matches %}
+            <div class="glass-card" style="padding: 20px; border-color: rgba(255, 255, 255, 0.15);">
+                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:20px; align-items:center;">
+                    <!-- Left: Details of the matching ride -->
+                    <div>
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                            <span class="badge {% if match.type == 'offer' %}badge-offer{% else %}badge-request{% endif %}">
+                                {% if match.type == 'offer' %}司機夥伴{% else %}乘客夥伴{% endif %}
+                            </span>
+                            <span style="font-weight:600; font-size:1rem; color:var(--text-main);">{{ match.user_name }}</span>
+                        </div>
+                        
+                        <p style="font-size:0.9rem; margin-bottom:5px;">
+                            <span class="text-muted">預計出發：</span><strong>{{ match.departure_time }}</strong>
+                        </p>
+                        
+                        <p style="font-size:0.85rem; color: var(--success); font-weight:600; display:flex; align-items:center; gap:4px;">
+                            <i data-lucide="clock" style="width:14px; height:14px;"></i>
+                            出發時間僅相差 {{ (match.time_diff / 60) | int }} 分鐘
+                        </p>
+                    </div>
+
+                    <!-- Right: Apply Form -->
+                    <div class="text-center" style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+                        <span class="text-muted" style="font-size:0.8rem; display:block; text-align:right;">
+                            {% if match.type == 'offer' %}提供空位：{% else %}乘車需求：{% endif %}<strong>{{ match.seats }}</strong>人
+                        </span>
+                        
+                        <form action="{{ url_for('rides.apply_match', my_ride_id=ride.id, target_ride_id=match.id) }}" method="POST" style="width:100%;">
+                            <button type="submit" class="btn btn-primary" style="width:100%; padding: 8px 16px; font-size:0.85rem;">
+                                <i data-lucide="send" style="width:12px; height:12px;"></i>發送匹配申請
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center" style="padding: 50px 0; color: var(--text-muted); border: 1px dashed var(--glass-border); border-radius: var(--radius-lg); background: var(--glass-bg);">
+            <i data-lucide="search-code" style="width: 40px; height: 40px; margin-bottom: 12px; opacity: 0.5;"></i>
+            <p style="font-size: 0.95rem; font-weight:500;">目前沒有合適的匹配推薦。</p>
+            <p style="font-size: 0.8rem; margin-top: 4px;">您可以稍後再回來查看，或者建立一個新的不同出發時間行程試試看！</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

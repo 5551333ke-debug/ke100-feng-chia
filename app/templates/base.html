@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}逢甲大學生搭車共乘平台{% endblock %}</title>
+    
+    <!-- Google Fonts: Outfit + Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS (Premium Dark Theme & Glassmorphism) -->
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e1b4b 100%);
+            --glass-bg: rgba(17, 24, 39, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-highlight: rgba(255, 255, 255, 0.03);
+            
+            --primary: #6366f1;       /* Indigo */
+            --primary-hover: #4f46e5;
+            --primary-light: rgba(99, 102, 241, 0.15);
+            
+            --secondary: #ec4899;     /* Pink */
+            --secondary-hover: #db2777;
+            
+            --success: #10b981;       /* Emerald */
+            --warning: #f59e0b;       /* Amber */
+            --danger: #ef4444;        /* Rose */
+            
+            --text-main: #f3f4f6;     /* Slate 100 */
+            --text-muted: #9ca3af;    /* Slate 400 */
+            
+            --font-headline: 'Outfit', 'Noto Sans TC', sans-serif;
+            --font-body: 'Noto Sans TC', sans-serif;
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Container utility */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Glass Card Component */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            background-image: linear-gradient(to bottom right, var(--glass-highlight), transparent);
+            padding: 30px;
+            transition: var(--transition);
+        }
+        
+        .glass-card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.1);
+        }
+
+        /* Navbar Styling */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            font-family: var(--font-headline);
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Notification Bell Badge */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .bell-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: none; /* JS will show this */
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #0b0f19;
+        }
+
+        /* Forms Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Buttons styling */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            font-family: var(--font-body);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e11d48;
+        }
+
+        /* Flash messages layout */
+        .flash-messages {
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid transparent;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-left-color: var(--success);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border-left-color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border-left-color: var(--warning);
+        }
+
+        .alert-info {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+            border-left-color: var(--primary);
+        }
+
+        /* Main structure */
+        main {
+            flex-grow: 1;
+            padding: 40px 0;
+        }
+
+        footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 25px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: auto;
+            background: rgba(11, 15, 25, 0.5);
+        }
+
+        /* Sidebar/Notification drawer styling */
+        .notif-drawer {
+            position: fixed;
+            top: 70px;
+            right: -360px;
+            width: 350px;
+            height: calc(100vh - 70px);
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--glass-border);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 90;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .notif-drawer.open {
+            right: 0;
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .notif-header h3 {
+            font-family: var(--font-headline);
+            font-size: 1.15rem;
+        }
+
+        .notif-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-size: 0.85rem;
+            position: relative;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .notif-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--primary-light);
+        }
+
+        .notif-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: block;
+        }
+
+        .notif-empty {
+            text-align: center;
+            color: var(--text-muted);
+            margin: auto 0;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Toast notifications popups */
+        .toast-container {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 350px;
+        }
+
+        .toast-card {
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid var(--primary);
+            border-left: 4px solid var(--primary);
+            border-radius: var(--radius-sm);
+            padding: 15px 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            position: relative;
+            cursor: pointer;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .toast-card.closing {
+            animation: slideOut 0.3s forwards;
+        }
+
+        /* Utility style classes */
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .flex-center { display: flex; justify-content: center; align-items: center; }
+        .gap-10 { gap: 10px; }
+        .gap-20 { gap: 20px; }
+        .mt-20 { margin-top: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+        .text-center { text-align: center; }
+        .text-muted { color: var(--text-muted); }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 50px;
+            text-transform: uppercase;
+        }
+        .badge-offer { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+        .badge-request { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
+        .badge-status-open { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-status-matched { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .badge-status-completed { background: rgba(255, 255, 255, 0.1); color: var(--text-muted); }
+        .badge-status-cancelled { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        
+        /* Grid helpers */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                flex-direction: column;
+                height: auto;
+                padding: 15px 0;
+                gap: 15px;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Header/Navigation -->
+    <header>
+        <div class="container navbar">
+            <a href="{{ url_for('rides.index') }}" class="logo">
+                <i data-lucide="car"></i>
+                <span>逢甲共乘平台</span>
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    {% if session.get('user_id') %}
+                        <li><a href="{{ url_for('rides.index') }}" id="nav-lobby"><i data-lucide="compass"></i>共乘大廳</a></li>
+                        <li><a href="{{ url_for('rides.create') }}" id="nav-create"><i data-lucide="plus-circle"></i>發布行程</a></li>
+                        <li><a href="{{ url_for('auth.profile') }}" id="nav-profile"><i data-lucide="user"></i>個人檔案</a></li>
+                        <li>
+                            <div class="notification-bell" id="bell-btn" title="通知中心">
+                                <i data-lucide="bell"></i>
+                                <span class="bell-badge" id="bell-badge-count">0</span>
+                            </div>
+                        </li>
+                        <li>
+                            <form action="{{ url_for('auth.logout') }}" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;">
+                                    <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>登出
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li><a href="{{ url_for('auth.login') }}"><i data-lucide="log-in"></i>登入</a></li>
+                        <li><a href="{{ url_for('auth.register') }}" class="btn btn-primary" style="padding: 8px 16px; color: white;"><i data-lucide="user-plus"></i>註冊</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Notification Drawer -->
+    {% if session.get('user_id') %}
+        <div class="notif-drawer" id="notif-drawer">
+            <div class="notif-header">
+                <h3>通知中心</h3>
+                <button class="btn btn-secondary" id="read-all-btn" style="padding: 4px 8px; font-size: 0.75rem;">全部標記已讀</button>
+            </div>
+            <div class="notif-list" id="notif-list">
+                <!-- JS will insert list items here -->
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <!-- Flask Flash Messages -->
+            <div class="flash-messages">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                <i data-lucide="
+                                    {%- if category == 'success' -%}check-circle
+                                    {%- elif category == 'danger' -%}alert-triangle
+                                    {%- elif category == 'warning' -%}alert-circle
+                                    {%- else -%}info
+                                    {%- endif -%}"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 逢甲大學生搭車共乘平台組別 8. 周佳叡、林采辰、劉宥君、柯芊渝、鍾沐庭. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+        
+        // Active Navigation link highlighter
+        const currentPath = window.location.pathname;
+        if (currentPath === '/') {
+            const el = document.getElementById('nav-lobby');
+            if (el) el.classList.add('active');
+        } else if (currentPath.includes('/rides/new')) {
+            const el = document.getElementById('nav-create');
+            if (el) el.classList.add('active');
+        } else if (currentPath.includes('/auth/profile')) {
+            const el = document.getElementById('nav-profile');
+            if (el) el.classList.add('active');
+        }
+    </script>
+
+    <!-- Real-time Polling & Drawer Controller Script -->
+    {% if session.get('user_id') %}
+    <script>
+        const bellBtn = document.getElementById('bell-btn');
+        const notifDrawer = document.getElementById('notif-drawer');
+        const badgeCount = document.getElementById('bell-badge-count');
+        const notifList = document.getElementById('notif-list');
+        const readAllBtn = document.getElementById('read-all-btn');
+        const toastContainer = document.getElementById('toast-container');
+        
+        let knownNotifIds = new Set();
+        let firstPoll = true;
+
+        // Toggle drawer
+        bellBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifDrawer.classList.toggle('open');
+            // If opened, poll immediately to refresh list
+            if (notifDrawer.classList.contains('open')) {
+                pollNotifications();
+            }
+        });
+
+        // Close drawer when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!notifDrawer.contains(e.target) && !bellBtn.contains(e.target)) {
+                notifDrawer.classList.remove('open');
+            }
+        });
+
+        // Poll notifications function
+        function pollNotifications() {
+            fetch('/notifications/poll')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const count = data.unread_count;
+                        
+                        // Update Bell Badge
+                        if (count > 0) {
+                            badgeCount.textContent = count;
+                            badgeCount.style.display = 'flex';
+                        } else {
+                            badgeCount.style.display = 'none';
+                        }
+
+                        // Check for brand new notifications to trigger a Toast
+                        data.notifications.forEach(n => {
+                            if (!knownNotifIds.has(n.id)) {
+                                knownNotifIds.add(n.id);
+                                // Trigger Toast only if not the very first load
+                                if (!firstPoll) {
+                                    showToast(n);
+                                }
+                            }
+                        });
+                        
+                        firstPoll = false;
+
+                        // Render Notification List inside Drawer
+                        if (data.notifications.length === 0) {
+                            notifList.innerHTML = `
+                                <div class="notif-empty">
+                                    <i data-lucide="bell-off" style="width: 40px; height: 40px;"></i>
+                                    <p>目前沒有任何未讀通知喔！</p>
+                                </div>
+                            `;
+                            lucide.createIcons();
+                        } else {
+                            notifList.innerHTML = data.notifications.map(n => `
+                                <div class="notif-item" onclick="markNotificationRead(${n.id}, this)">
+                                    <p>${n.message}</p>
+                                    <span class="notif-time">${n.created_at}</span>
+                                </div>
+                            `).join('');
+                        }
+                    }
+                })
+                .catch(err => console.error("Polling error:", err));
+        }
+
+        // Show toast
+        function showToast(notif) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-card';
+            toast.innerHTML = `
+                <i data-lucide="bell-ring" style="color: var(--primary);"></i>
+                <div style="flex-grow:1;">
+                    <p style="margin:0; font-weight:600;">共乘系統通知</p>
+                    <p style="margin:2px 0 0 0; font-size:0.8rem; color:var(--text-muted);">${notif.message}</p>
+                </div>
+            `;
+            
+            toast.addEventListener('click', () => {
+                markNotificationRead(notif.id);
+                toast.classList.add('closing');
+                setTimeout(() => toast.remove(), 300);
+            });
+
+            toastContainer.appendChild(toast);
+            lucide.createIcons();
+
+            // Auto dismiss toast after 6 seconds
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.classList.add('closing');
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 6000);
+        }
+
+        // Mark notification read
+        window.markNotificationRead = function(id, element = null) {
+            fetch(`/notifications/${id}/read`, {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Remove from known IDs
+                    knownNotifIds.delete(id);
+                    // Refresh poll info
+                    pollNotifications();
+                    
+                    if (element) {
+                        element.style.opacity = '0.5';
+                        setTimeout(() => element.remove(), 250);
+                    }
+                }
+            });
+        };
+
+        // Mark all as read
+        readAllBtn.addEventListener('click', () => {
+            fetch('/notifications/read-all', {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    knownNotifIds.clear();
+                    pollNotifications();
+                }
+            });
+        });
+
+        // Run polling every 5 seconds
+        pollNotifications();
+        setInterval(pollNotifications, 5000);
+    </script>
+    {% endif %}
+</body>
+</html>

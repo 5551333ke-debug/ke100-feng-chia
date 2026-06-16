@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}註冊新帳號 - 逢甲大學生搭車共乘平台{% endblock %}
+
+{% block content %}
+<div class="flex-center" style="min-height: calc(100vh - 200px); padding: 30px 0;">
+    <div class="glass-card" style="width: 100%; max-width: 500px;">
+        <div class="text-center" style="margin-bottom: 25px;">
+            <i data-lucide="user-plus" style="width: 48px; height: 48px; color: var(--secondary); margin-bottom: 15px;"></i>
+            <h2 style="font-family: var(--font-headline); font-size: 1.75rem; font-weight: 700; margin-bottom: 8px;">註冊共乘帳號</h2>
+            <p class="text-muted" style="font-size: 0.9rem;">僅限逢甲大學學生註冊，建置校園互信共乘網</p>
+        </div>
+
+        <form action="{{ url_for('auth.register') }}" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+            <div class="form-group">
+                <label for="student_id"><i data-lucide="credit-card" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>學生學號</label>
+                <input type="text" class="form-control" id="student_id" name="student_id" placeholder="例如：d1101234" required pattern="^[a-zA-Z]\d{7,9}$" title="請輸入正確的學號格式 (如 d1101234)">
+                <small class="text-muted" style="font-size: 0.8rem; margin-top: 4px; display: block;">以英文字母開頭加上7至9位數字</small>
+            </div>
+
+            <div class="form-group">
+                <label for="name"><i data-lucide="user" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>姓名</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="請輸入您的真實姓名" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone"><i data-lucide="phone" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>聯絡電話</label>
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="例如：0912345678" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email"><i data-lucide="mail" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>逢甲大學信箱</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="學號@mail.fcu.edu.tw 或 學號@fcu.edu.tw" required>
+                <small class="text-muted" style="font-size: 0.8rem; margin-top: 4px; display: block;">必須使用 @fcu.edu.tw 或 @mail.fcu.edu.tw 結尾的學校信箱</small>
+            </div>
+
+            <div class="form-group">
+                <label for="student_card"><i data-lucide="image" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>上傳學生證照片</label>
+                <input type="file" class="form-control" id="student_card" name="student_card" accept="image/*" required>
+                <small class="text-muted" style="font-size: 0.8rem; margin-top: 4px; display: block;">請上傳清晰的學生證照片以進行身分查驗，系統將會儲存其照片網址。</small>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label for="password"><i data-lucide="lock" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>密碼</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="請設定 6 位數以上密碼" minlength="6" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 48px; background: linear-gradient(to right, var(--primary), var(--secondary));">
+                <i data-lucide="user-check"></i>完成註冊
+            </button>
+        </form>
+
+        <div class="text-center" style="margin-top: 25px; font-size: 0.9rem;">
+            <span class="text-muted">已經有帳號了嗎？</span>
+            <a href="{{ url_for('auth.login') }}" style="color: var(--secondary); text-decoration: none; font-weight: 600; margin-left: 5px;">直接登入</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function validateForm() {
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const studentId = document.getElementById('student_id').value.trim();
+    
+    if (!email.endsWith('@fcu.edu.tw') && !email.endsWith('@mail.fcu.edu.tw')) {
+        alert('電子郵件必須為逢甲學校信箱 (@fcu.edu.tw 或 @mail.fcu.edu.tw)！');
+        return false;
+    }
+    return true;
+}
+</script>
+{% endblock %}

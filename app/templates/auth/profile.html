@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}個人檔案 - 逢甲大學生搭車共乘平台{% endblock %}
+
+{% block content %}
+<div class="grid-2 mt-20">
+    <!-- Left Column: User Profile Card -->
+    <div class="glass-card" style="height: fit-content;">
+        <div class="text-center" style="margin-bottom: 25px; padding-bottom: 25px; border-bottom: 1px solid var(--glass-border);">
+            <!-- Mock Avatar -->
+            <div class="flex-center" style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); margin: 0 auto 15px auto; box-shadow: 0 4px 15px rgba(99,102,241,0.4);">
+                <i data-lucide="user" style="width: 48px; height: 48px; color: white;"></i>
+            </div>
+            <h2 style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 700; margin-bottom: 4px;">{{ user.name }}</h2>
+            <span class="badge badge-offer" style="font-size: 0.8rem;">逢甲共乘會員</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <div class="flex-between">
+                <span class="text-muted"><i data-lucide="credit-card" style="width: 16px; height: 16px; display:inline-block; vertical-align:-3px; margin-right:8px;"></i>學生學號</span>
+                <span style="font-weight: 600;">{{ user.student_id }}</span>
+            </div>
+            <div class="flex-between">
+                <span class="text-muted"><i data-lucide="mail" style="width: 16px; height: 16px; display:inline-block; vertical-align:-3px; margin-right:8px;"></i>學校信箱</span>
+                <span style="font-weight: 600; font-size: 0.9rem;">{{ user.email }}</span>
+            </div>
+            <div class="flex-between">
+                <span class="text-muted"><i data-lucide="phone" style="width: 16px; height: 16px; display:inline-block; vertical-align:-3px; margin-right:8px;"></i>聯絡電話</span>
+                <span style="font-weight: 600;">{{ user.phone }}</span>
+            </div>
+            <div class="flex-between">
+                <span class="text-muted"><i data-lucide="calendar" style="width: 16px; height: 16px; display:inline-block; vertical-align:-3px; margin-right:8px;"></i>註冊日期</span>
+                <span style="font-weight: 600; font-size: 0.9rem;">{{ user.created_at[:10] }}</span>
+            </div>
+            {% if user.student_card_url %}
+            <div style="border-top: 1px solid var(--glass-border); padding-top: 15px; margin-top: 5px;">
+                <span class="text-muted" style="font-size: 0.85rem; display:block; margin-bottom:8px;"><i data-lucide="image" style="width: 16px; height: 16px; display:inline-block; vertical-align:-3px; margin-right:8px;"></i>已上傳之學生證照片</span>
+                <div style="border: 1px solid var(--glass-border); border-radius: var(--radius-sm); overflow: hidden; background: rgba(255,255,255,0.02); padding: 5px; text-align:center;">
+                    <img src="{{ user.student_card_url }}" alt="學生證照片" style="max-width: 100%; max-height: 180px; border-radius: 4px; display:block; margin:0 auto;">
+                    <a href="{{ user.student_card_url }}" target="_blank" style="font-size:0.75rem; color:var(--primary); text-decoration:none; display:inline-block; margin-top:6px; font-weight:600;">在新分頁開啟原始檔案網址</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Ratings and Reviews -->
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-headline); font-size: 1.3rem; margin-bottom: 20px; display:flex; align-items:center; gap:10px;">
+            <i data-lucide="award" style="color: var(--warning);"></i>評價與信任指數
+        </h3>
+
+        <!-- Rating Stats Header -->
+        <div class="flex-center gap-20" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 25px; text-align: center;">
+            <div>
+                <span class="text-muted" style="font-size: 0.85rem; display:block; margin-bottom: 5px;">平均信任星等</span>
+                <div class="flex-center gap-10">
+                    <span style="font-family: var(--font-headline); font-size: 2.2rem; font-weight: 700; color: var(--warning);">
+                        {{ rating_info.average_stars }}
+                    </span>
+                    <div style="display:flex; flex-direction:column; align-items:flex-start;">
+                        <div style="display: flex;">
+                            {% for i in range(1, 6) %}
+                                {% if i <= rating_info.average_stars %}
+                                    <i data-lucide="star" style="fill: #fbbf24; color: #fbbf24; width: 16px; height: 16px;"></i>
+                                {% elif i - 0.5 <= rating_info.average_stars %}
+                                    <i data-lucide="star-half" style="fill: #fbbf24; color: #fbbf24; width: 16px; height: 16px;"></i>
+                                {% else %}
+                                    <i data-lucide="star" style="color: var(--text-muted); width: 16px; height: 16px;"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="text-muted" style="font-size: 0.75rem; margin-top:2px;">滿分 5.0 顆星</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="width: 1px; height: 50px; background: var(--glass-border);"></div>
+
+            <div>
+                <span class="text-muted" style="font-size: 0.85rem; display:block; margin-bottom: 5px;">共乘評價數</span>
+                <span style="font-family: var(--font-headline); font-size: 2.2rem; font-weight: 700; color: var(--primary);">
+                    {{ rating_info.total_ratings }}
+                </span>
+                <span class="text-muted" style="font-size: 0.75rem;">趟</span>
+            </div>
+        </div>
+
+        <!-- Review list -->
+        <h4 style="font-size: 1rem; margin-bottom: 15px; color: var(--text-muted);">車友留言評價</h4>
+        
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            {% if received_ratings %}
+                {% for rating in received_ratings %}
+                    <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 15px;">
+                        <div class="flex-between" style="margin-bottom: 8px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:600; font-size:0.9rem;">同學 {{ rating.evaluator_name }}</span>
+                                <span class="text-muted" style="font-size:0.8rem;">({{ rating.evaluator_student_id[:4] }}***)</span>
+                            </div>
+                            <div style="display: flex;">
+                                {% for i in range(1, 6) %}
+                                    {% if i <= rating.stars %}
+                                        <i data-lucide="star" style="fill: #fbbf24; color: #fbbf24; width: 14px; height: 14px;"></i>
+                                    {% else %}
+                                        <i data-lucide="star" style="color: var(--text-muted); width: 14px; height: 14px;"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-main); margin-bottom: 6px;">
+                            {{ rating.comment if rating.comment else "此車友沒有填寫具體評語。" }}
+                        </p>
+                        <span class="text-muted" style="font-size: 0.75rem; display:block; text-align:right;">
+                            {{ rating.created_at }}
+                        </span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center" style="padding: 40px 0; color: var(--text-muted); border: 1px dashed var(--glass-border); border-radius: var(--radius-md);">
+                    <i data-lucide="message-square" style="width: 32px; height: 32px; margin-bottom: 10px; opacity: 0.5;"></i>
+                    <p style="font-size: 0.9rem;">目前還沒有收到任何共乘評價唷！</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

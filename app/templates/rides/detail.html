@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}行程詳情 - 逢甲大學生搭車共乘平台{% endblock %}
+
+{% block content %}
+<div class="mb-20" style="display:flex; align-items:center; gap:12px;">
+    <a href="{{ url_for('rides.index') }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+        <i data-lucide="arrow-left" style="width:14px; height:14px;"></i>返回大廳
+    </a>
+    <h2 style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 700;">共乘行程詳情</h2>
+</div>
+
+<div class="grid-2">
+    <!-- Left Column: Ride Basic & Creator Information -->
+    <div style="display:flex; flex-direction:column; gap:25px;">
+        <!-- Ride Info Card -->
+        <div class="glass-card">
+            <div class="flex-between" style="margin-bottom:15px;">
+                <span class="badge {% if ride.type == 'offer' %}badge-offer{% else %}badge-request{% endif %}" style="font-size:0.85rem; padding: 6px 12px;">
+                    {% if ride.type == 'offer' %}司機提供空位{% else %}乘客尋找司機{% endif %}
+                </span>
+                <span class="badge badge-status-{{ ride.status }}" style="font-size:0.85rem; padding: 6px 12px;">
+                    狀態：{{ ride.status }}
+                </span>
+            </div>
+
+            <!-- Route display -->
+            <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-md); padding: 20px; margin: 20px 0;">
+                <div style="display:flex; align-items:flex-start; gap:15px; position:relative;">
+                    <div style="display:flex; flex-direction:column; align-items:center; height:80px; padding-top:5px;">
+                        <i data-lucide="circle-dot" style="color:var(--primary); width:16px; height:16px;"></i>
+                        <div style="width:2px; flex-grow:1; background:linear-gradient(to bottom, var(--primary), var(--secondary)); margin: 4px 0;"></div>
+                        <i data-lucide="map-pin" style="color:var(--secondary); width:16px; height:16px;"></i>
+                    </div>
+                    <div style="display:flex; flex-direction:column; justify-content:space-between; height:85px; flex-grow:1;">
+                        <div>
+                            <span class="text-muted" style="font-size:0.75rem; display:block;">出發起點</span>
+                            <strong style="font-size:1.1rem; color:var(--text-main);">{{ ride.start_point }}</strong>
+                        </div>
+                        <div>
+                            <span class="text-muted" style="font-size:0.75rem; display:block;">抵達終點</span>
+                            <strong style="font-size:1.1rem; color:var(--text-main);">{{ ride.destination }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:15px; font-size:0.95rem;">
+                <div class="flex-between">
+                    <span class="text-muted"><i data-lucide="calendar" style="width:16px; height:16px; display:inline-block; vertical-align:-3px; margin-right:8px;"></i>出發時間</span>
+                    <span style="font-weight:600;">{{ ride.departure_time }}</span>
+                </div>
+                <div class="flex-between">
+                    <span class="text-muted">
+                        <i data-lucide="users" style="width:16px; height:16px; display:inline-block; vertical-align:-3px; margin-right:8px;"></i>
+                        {% if ride.type == 'offer' %}剩餘空位數{% else %}搭乘需求人數{% endif %}
+                    </span>
+                    <span style="font-weight:600;">{{ ride.seats }} 人</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Creator Information Card -->
+        <div class="glass-card">
+            <h3 style="font-family:var(--font-headline); font-size:1.1rem; margin-bottom:15px; display:flex; align-items:center; gap:8px;">
+                <i data-lucide="user-check" style="color:var(--secondary);"></i>發布人資訊
+            </h3>
+            
+            <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+                <div style="width:50px; height:50px; border-radius:50%; background:var(--primary-light); color:var(--primary); display:flex; justify-content:center; align-items:center;">
+                    <i data-lucide="user" style="width:24px; height:24px;"></i>
+                </div>
+                <div>
+                    <h4 style="font-size:1.05rem; font-weight:600;">同學 {{ ride.user_name }}</h4>
+                    <span class="text-muted" style="font-size:0.8rem;">學號：{{ ride.user_student_id[:4] }}***</span>
+                </div>
+            </div>
+
+            <!-- Contact info shown only if own ride, or match accepted/completed -->
+            {% if ride.user_id == session['user_id'] or (my_match_to_this and my_match_to_this.status in ['accepted', 'completed']) %}
+                <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: var(--radius-sm); padding: 12px; margin-top:15px;">
+                    <p style="font-size:0.85rem; font-weight:600; color:var(--success); margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+                        <i data-lucide="phone"></i>聯絡電話
+                    </p>
+                    <p style="font-size:1rem; font-weight:700;">{{ ride.user_phone }}</p>
+                </div>
+            {% else %}
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--glass-border); border-radius: var(--radius-sm); padding: 12px; margin-top:15px; text-align:center;">
+                    <p class="text-muted" style="font-size:0.8rem;"><i data-lucide="lock" style="width:12px; height:12px; display:inline-block; vertical-align:-1px; margin-right:4px;"></i>匹配成功後方能檢視聯絡電話</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Interactive Actions & Matching State -->
+    <div>
+        <!-- Case A: Current User owns the Ride -->
+        {% if ride.user_id == session['user_id'] %}
+            <div class="glass-card" style="height: 100%;">
+                <h3 style="font-family:var(--font-headline); font-size:1.2rem; margin-bottom:20px; display:flex; align-items:center; gap:8px;">
+                    <i data-lucide="settings" style="color:var(--primary);"></i>行程控制面板 (管理員)
+                </h3>
+
+                <!-- If status is matched -->
+                {% if ride.status == 'matched' %}
+                    <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--warning); border-radius: var(--radius-md); padding: 20px; margin-bottom:25px;">
+                        <h4 style="color:var(--warning); font-size:1rem; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                            <i data-lucide="zap"></i>已成功媒合共乘
+                        </h4>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">行程正在進行中或已乘車完畢。請在行程結束後標記完成以互評。</p>
+                        
+                        <form action="{{ url_for('rides.complete_ride', ride_id=ride.id) }}" method="POST">
+                            <button type="submit" class="btn btn-primary" style="background: var(--success); width:100%;">
+                                <i data-lucide="check-circle"></i>標記行程為「已完成」
+                            </button>
+                        </form>
+                    </div>
+                {% elif ride.status == 'completed' %}
+                    <div class="text-center" style="padding: 30px 0; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: rgba(255,255,255,0.02); margin-bottom:25px;">
+                        <i data-lucide="check" style="width:36px; height:36px; color:var(--success); margin-bottom:10px;"></i>
+                        <p style="font-weight:600; font-size:0.95rem;">本共乘行程已圓滿結束！</p>
+                    </div>
+                {% endif %}
+
+                <!-- Options for open rides -->
+                {% if ride.status == 'open' %}
+                    <div style="display:flex; flex-direction:column; gap:12px; margin-bottom: 25px;">
+                        <a href="{{ url_for('rides.matches', ride_id=ride.id) }}" class="btn btn-primary" style="background: linear-gradient(to right, var(--primary), var(--secondary));">
+                            <i data-lucide="zap"></i>智慧匹配推薦車友
+                        </a>
+                        <div style="display:flex; gap:10px;">
+                            <a href="{{ url_for('rides.edit', ride_id=ride.id) }}" class="btn btn-secondary" style="flex-grow:1;">
+                                <i data-lucide="edit"></i>編輯行程
+                            </a>
+                            <form action="{{ url_for('rides.delete', ride_id=ride.id) }}" method="POST" onsubmit="return confirm('確定要取消/刪除此行程嗎？');" style="flex-grow:1;">
+                                <button type="submit" class="btn btn-danger" style="width:100%;">
+                                    <i data-lucide="trash-2"></i>取消行程
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Pending Match Requests List -->
+                    <h4 style="font-size:0.95rem; margin-bottom:15px; color:var(--text-muted);">收到的共乘申請列表</h4>
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        {% if pending_matches %}
+                            {% for m in pending_matches %}
+                                <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); padding: 15px;">
+                                    <div class="flex-between" style="margin-bottom:10px;">
+                                        <div>
+                                            <strong style="font-size:0.95rem;">同學 {{ m.applicant_name }}</strong>
+                                            <span class="text-muted" style="font-size:0.8rem; display:block;">預期路線：{{ m.start_point }} ➔ {{ m.destination }}</span>
+                                        </div>
+                                        <span class="badge badge-status-pending" style="background:rgba(99,102,241,0.2); color:#a5b4fc;">{{ m.status }}</span>
+                                    </div>
+                                    
+                                    {% if m.status == 'pending' %}
+                                        <div style="display:flex; gap:8px; margin-top:10px;">
+                                            <form action="{{ url_for('rides.accept_match', match_id=m.id) }}" method="POST" style="flex-grow:1;">
+                                                <button type="submit" class="btn btn-primary" style="padding: 6px 12px; font-size:0.8rem; width:100%; background:var(--success);">
+                                                    同意共乘
+                                                </button>
+                                            </form>
+                                            <form action="{{ url_for('rides.reject_match', match_id=m.id) }}" method="POST" style="flex-grow:1;">
+                                                <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size:0.8rem; width:100%;">
+                                                    拒絕
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted" style="font-size:0.85rem; text-align:center; padding: 20px 0; border: 1px dashed var(--glass-border); border-radius: var(--radius-sm);">
+                                目前還沒有收到任何共乘匹配申請。
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+        <!-- Case B: Other Users views the Ride -->
+        {% else %}
+            <div class="glass-card" style="height: 100%;">
+                <h3 style="font-family:var(--font-headline); font-size:1.2rem; margin-bottom:20px; display:flex; align-items:center; gap:8px;">
+                    <i data-lucide="link" style="color:var(--primary);"></i>媒合狀態與申請
+                </h3>
+
+                <!-- If already matched/completed/etc -->
+                {% if my_match_to_this %}
+                    <div style="display:flex; flex-direction:column; gap:20px;">
+                        {% if my_match_to_this.status == 'pending' %}
+                            <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid var(--primary); border-radius: var(--radius-md); padding: 20px; text-align:center;">
+                                <i data-lucide="loader" style="width:36px; height:36px; color:var(--primary); margin-bottom:10px; animation: spin 2s linear infinite;"></i>
+                                <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin-bottom:4px;">共乘申請審核中</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">已送出申請，請等待司機/乘客同學的審核通知。</p>
+                            </div>
+                        {% elif my_match_to_this.status == 'accepted' %}
+                            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); border-radius: var(--radius-md); padding: 20px;">
+                                <h4 style="font-size:1rem; font-weight:700; color:var(--success); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                                    <i data-lucide="check-circle"></i>共乘匹配成功！
+                                </h4>
+                                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">您可以與對方電話聯絡，約定上車位置。</p>
+                                <p style="font-size:0.9rem;">
+                                    聯絡對象：<strong>{{ ride.user_name }}</strong> ({% if ride.type == 'offer' %}司機{% else %}乘客{% endif %})<br>
+                                    電話：<strong>{{ ride.user_phone }}</strong>
+                                </p>
+                            </div>
+                        {% elif my_match_to_this.status == 'rejected' %}
+                            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); border-radius: var(--radius-md); padding: 20px; text-align:center;">
+                                <i data-lucide="x-circle" style="width:36px; height:36px; color:var(--danger); margin-bottom:10px;"></i>
+                                <h4 style="font-size:1rem; font-weight:700; color:var(--danger); margin-bottom:4px;">申請被婉拒</h4>
+                                <p class="text-muted" style="font-size:0.85rem;">您的共乘申請未通過。建議您尋找其他行程。</p>
+                            </div>
+                        {% elif my_match_to_this.status == 'completed' %}
+                            <!-- Rating form if completed -->
+                            {% if not has_rated %}
+                                <div class="glass-card" style="border-color: var(--warning); padding:20px;">
+                                    <h4 style="font-family:var(--font-headline); font-size:1.05rem; font-weight:700; color:var(--warning); margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+                                        <i data-lucide="star"></i>撰寫車友共乘評價
+                                    </h4>
+                                    <p class="text-muted" style="font-size:0.8rem; margin-bottom:15px;">行程已順利結束！請為同學的表現進行評分與回饋：</p>
+                                    
+                                    <form action="{{ url_for('ratings.submit') }}" method="POST">
+                                        <input type="hidden" name="match_id" value="{{ my_match_to_this.id }}">
+                                        
+                                        <!-- Rating Stars selector -->
+                                        <div class="form-group">
+                                            <label>評分星等</label>
+                                            <div style="display:flex; gap:10px; margin: 10px 0;">
+                                                {% for i in range(1, 6) %}
+                                                    <label style="cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                                                        <input type="radio" name="stars" value="{{ i }}" {% if i == 5 %}checked{% endif %} style="accent-color: var(--warning);">
+                                                        <span style="font-size:0.9rem; font-weight:600;">{{ i }}⭐</span>
+                                                    </label>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="comment">評語與回饋</label>
+                                            <textarea class="form-control" id="comment" name="comment" rows="3" placeholder="寫點好話鼓勵同學，或者記錄此次的體驗心得吧..."></textarea>
+                                        </div>
+
+                                        <button type="submit" class="btn btn-primary" style="width:100%; background:var(--warning); color:#0b0f19;">
+                                            <i data-lucide="check"></i>提交星等評價
+                                        </button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <div class="text-center" style="padding: 30px 0; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: rgba(255,255,255,0.02);">
+                                    <i data-lucide="message-square" style="width:36px; height:36px; color:var(--primary); margin-bottom:10px;"></i>
+                                    <p style="font-weight:600; font-size:0.95rem;">您已完成本行程評價！</p>
+                                    <a href="{{ url_for('auth.profile') }}" style="color:var(--primary); text-decoration:none; font-size:0.85rem; font-weight:600; margin-top:8px; display:inline-block;">查看評價紀錄</a>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+
+                <!-- If no existing match request -->
+                {% else %}
+                    {% if ride.status == 'open' %}
+                        <!-- Option to apply -->
+                        <h4 style="font-size:0.95rem; margin-bottom:10px; color:var(--text-muted);">選擇您發布的行程來申請匹配：</h4>
+                        
+                        {% if my_opposite_rides %}
+                            <form action="" method="POST" id="apply-form">
+                                <div class="form-group">
+                                    <select class="form-control" id="my-ride-select" required>
+                                        {% for my_r in my_opposite_rides %}
+                                            <option value="{{ my_r.id }}">
+                                                {{ my_r.start_point }} ➔ {{ my_r.destination }} ({{ my_r.departure_time }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width:100%;">
+                                    <i data-lucide="send"></i>送出共乘匹配申請
+                                </button>
+                            </form>
+                            
+                            <script>
+                                document.getElementById('apply-form').addEventListener('submit', (e) => {
+                                    e.preventDefault();
+                                    const myRideId = document.getElementById('my-ride-select').value;
+                                    const actionUrl = `/rides/${myRideId}/apply/{{ ride.id }}`;
+                                    
+                                    const form = document.createElement('form');
+                                    form.method = 'POST';
+                                    form.action = actionUrl;
+                                    document.body.appendChild(form);
+                                    form.submit();
+                                });
+                            </script>
+                        {% else %}
+                            <div style="background: rgba(245, 158, 11, 0.05); border: 1px dashed var(--warning); border-radius: var(--radius-md); padding: 20px; text-align:center;">
+                                <i data-lucide="alert-triangle" style="width:36px; height:36px; color:var(--warning); margin-bottom:10px;"></i>
+                                <p style="font-size:0.85rem; color:var(--text-main); margin-bottom:15px; line-height:1.6;">
+                                    您目前沒有處於開啟（open）狀態的**{% if ride.type == 'offer' %}乘客需求行程{% else %}司機提供空位行程{% endif %}**。<br>
+                                    系統需要您先發布一個對應時間和路線的行程，才能進行智慧匹配與申請！
+                                </p>
+                                <a href="{{ url_for('rides.create') }}" class="btn btn-primary" style="background:var(--warning); color:#0b0f19; font-size:0.85rem; padding: 8px 16px;">
+                                    <i data-lucide="plus-circle" style="width:14px; height:14px;"></i>立即發布一個行程
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center" style="padding: 30px 0; color: var(--text-muted); border: 1px solid var(--glass-border); border-radius: var(--radius-md);">
+                            <p style="font-size:0.85rem;">本共乘行程已被他人媒合或已結束。</p>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}

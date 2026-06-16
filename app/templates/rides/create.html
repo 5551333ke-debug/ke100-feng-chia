@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if ride %}編輯共乘行程{% else %}發布共乘行程{% endif %} - 逢甲大學生搭車共乘平台
+{% endblock %}
+
+{% block content %}
+<div class="flex-center" style="padding: 20px 0;">
+    <div class="glass-card" style="width: 100%; max-width: 600px;">
+        <div style="margin-bottom: 25px; display:flex; align-items:center; gap:12px;">
+            <a href="{{ url_for('rides.index') }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">
+                <i data-lucide="arrow-left" style="width:14px; height:14px;"></i>返回大廳
+            </a>
+            <h2 style="font-family: var(--font-headline); font-size: 1.5rem; font-weight: 700;">
+                {% if ride %}修改您的共乘行程{% else %}發布全新共乘行程{% endif %}
+            </h2>
+        </div>
+
+        <form action="{% if ride %}{{ url_for('rides.edit', ride_id=ride.id) }}{% else %}{{ url_for('rides.create') }}{% endif %}" method="POST" onsubmit="return validateRideForm()">
+            <!-- Ride Type -->
+            <div class="form-group">
+                <label for="ride-type">您的共乘身分</label>
+                <select class="form-control" id="ride-type" name="type" {% if ride %}disabled{% endif %}>
+                    <option value="offer" {% if ride and ride.type == 'offer' %}selected{% endif %}>我是司機 (提供空位)</option>
+                    <option value="request" {% if ride and ride.type == 'request' %}selected{% endif %}>我是乘客 (尋找司機)</option>
+                </select>
+                {% if ride %}
+                    <!-- Since disabled select doesn't submit, we add a hidden input -->
+                    <input type="hidden" name="type" value="{{ ride.type }}">
+                    <small class="text-muted" style="font-size:0.8rem; margin-top:4px; display:block;">行程發布後，身份無法變更。</small>
+                {% endif %}
+            </div>
+
+            <!-- Start Point & Destination -->
+            <div class="grid-2" style="gap:15px; margin-bottom: 0;">
+                <div class="form-group">
+                    <label for="start_point">出發地點</label>
+                    <input type="text" class="form-control" id="start_point" name="start_point" value="{% if ride %}{{ ride.start_point }}{% endif %}" placeholder="例如：逢甲大學正門" required>
+                </div>
+                <div class="form-group">
+                    <label for="destination">目的地點</label>
+                    <input type="text" class="form-control" id="destination" name="destination" value="{% if ride %}{{ ride.destination }}{% endif %}" placeholder="例如：台中高鐵站" required>
+                </div>
+            </div>
+
+            <!-- Time and Seats -->
+            <div class="grid-2" style="gap:15px; margin-bottom: 0;">
+                <div class="form-group">
+                    <label for="departure_time">出發時間</label>
+                    <input type="datetime-local" class="form-control" id="departure_time" name="departure_time" value="{% if ride %}{{ ride.departure_time }}{% endif %}" required>
+                </div>
+                <div class="form-group">
+                    <label id="seats-label" for="seats">
+                        {% if ride and ride.type == 'request' %}搭乘人數{% else %}提供空位數{% endif %}
+                    </label>
+                    <input type="number" class="form-control" id="seats" name="seats" value="{% if ride %}{{ ride.seats }}{% else %}1{% endif %}" min="1" required>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; display:flex; gap:15px;">
+                <button type="submit" class="btn btn-primary" style="flex-grow:1; height: 48px; background: linear-gradient(to right, var(--primary), var(--secondary));">
+                    <i data-lucide="check"></i>{% if ride %}儲存修改{% else %}確認發布行程{% endif %}
+                </button>
+                <a href="{{ url_for('rides.index') }}" class="btn btn-secondary" style="height: 48px; padding: 0 20px;">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Set dynamic label based on chosen role
+    const typeSelect = document.getElementById('ride-type');
+    const seatsLabel = document.getElementById('seats-label');
+    
+    if (typeSelect && seatsLabel) {
+        typeSelect.addEventListener('change', () => {
+            if (typeSelect.value === 'offer') {
+                seatsLabel.textContent = "提供空位數";
+            } else {
+                seatsLabel.textContent = "搭乘人數";
+            }
+        });
+    }
+
+    // Anti-past date constraint: sets the HTML min attribute to current local time
+    const timeInput = document.getElementById('departure_time');
+    if (timeInput) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        
+        const currentLocalString = `${year}-${month}-${day}T${hours}:${minutes}`;
+        timeInput.setAttribute('min', currentLocalString);
+    }
+
+    function validateRideForm() {
+        const timeVal = document.getElementById('departure_time').value;
+        const seatsVal = parseInt(document.getElementById('seats').value);
+        
+        if (!timeVal) {
+            alert('請選擇出發時間！');
+            return false;
+        }
+
+        const selectedTime = new Date(timeVal);
+        const now = new Date();
+        
+        if (selectedTime < now) {
+            alert('出發時間不能是過去的時間！');
+            return false;
+        }
+
+        if (isNaN(seatsVal) || seatsVal <= 0) {
+            alert('人數或空位數必須大於 0！');
+            return false;
+        }
+
+        return true;
+    }
+</script>
+{% endblock %}

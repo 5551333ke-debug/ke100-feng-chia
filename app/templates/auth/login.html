@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}會員登入 - 逢甲大學生搭車共乘平台{% endblock %}
+
+{% block content %}
+<div class="flex-center" style="min-height: calc(100vh - 250px); padding: 20px 0;">
+    <div class="glass-card" style="width: 100%; max-width: 450px;">
+        <div class="text-center" style="margin-bottom: 30px;">
+            <i data-lucide="shield-check" style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 15px;"></i>
+            <h2 style="font-family: var(--font-headline); font-size: 1.75rem; font-weight: 700; margin-bottom: 8px;">學生登入系統</h2>
+            <p class="text-muted" style="font-size: 0.9rem;">歡迎搭乘！請輸入學號與密碼進行驗證</p>
+        </div>
+
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <div class="form-group">
+                <label for="student_id"><i data-lucide="credit-card" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>學號</label>
+                <input type="text" class="form-control" id="student_id" name="student_id" placeholder="例如：d1101234" required autocomplete="username">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label for="password"><i data-lucide="lock" style="width: 14px; height: 14px; display:inline-block; vertical-align:-2px; margin-right:6px;"></i>密碼</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="請輸入密碼" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; height: 48px;">
+                <i data-lucide="log-in"></i>驗證並登入
+            </button>
+        </form>
+
+        <div class="text-center" style="margin-top: 25px; font-size: 0.9rem;">
+            <span class="text-muted">還沒有帳號嗎？</span>
+            <a href="{{ url_for('auth.register') }}" style="color: var(--primary); text-decoration: none; font-weight: 600; margin-left: 5px;">快速註冊一份</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
