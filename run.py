@@ -109,13 +109,11 @@ def seed_data():
         conn.commit()
         print("測試資料寫入成功！")
 
+# 建立 app 物件（gunicorn 會 import 這個）
+app = create_app()
+init_db(app)
+seed_data()
+
 if __name__ == '__main__':
-    app = create_app()
-    # 確保資料庫結構被正確初始化
-    print("正在初始化資料庫...")
-    init_db(app)
-    # 注入測試資料
-    seed_data()
-    
     print("\n系統準備就緒！正在啟動 Flask 服務...")
     app.run(debug=True, port=5000)

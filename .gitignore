@@ -1,2 +1,8 @@
-.DS_Store
-__MACOSX/
+__pycache__/
+*.pyc
+instance/
+app/static/uploads/student_cards/*
+!app/static/uploads/student_cards/.gitkeep
+cloudflared.exe
+*.db
+.env
